@@ -56,6 +56,14 @@ export const INTEGRATIONS: Integration[] = [
     image: "shopware.svg",
     link: "https://store.shopware.com/en/laude19210865287/friendly-captcha.html",
   },
+  {
+    name: "PrestaShop",
+    slug: "prestashop",
+    tags: ["E-commerce"],
+    fcVersion: "v2",
+    image: "prestashop.svg",
+    link: "https://mypresta.rocks/friendly-captcha",
+  },
 
   // CMS plugins
   {
