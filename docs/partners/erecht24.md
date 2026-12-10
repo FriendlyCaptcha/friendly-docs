@@ -34,7 +34,7 @@ On the eRecht24 side, the integration is one signed link. There are no API calls
 2. eRecht24's server builds a link that names the customer and the project, and signs it.
 3. The customer lands on a Friendly Captcha page that shows both logos, the project name and the email address from the link. They click "Activate".
 4. We check the signature and email the customer.
-   - If neither the customer nor the address has a Friendly Captcha login yet, the email contains a signup link. The signup form is prefilled with the customer's name and country, and with the project name as the account name.
+   - If neither the customer nor the address has a Friendly Captcha login yet, the email contains a signup link. The signup form is prefilled with the customer's name, country, business name and billing address, and with the project name as the account name.
    - Otherwise the email contains a login link. If the customer has activated a project before, we send it to the address of their existing login, even if the link names a different one.
 5. The customer follows the link in the email. Only then do we create the account, or sign them in, and attach the eRecht24 plan to the project's account.
 
@@ -106,19 +106,25 @@ In PHP, you can create the key pair with `sodium_crypto_sign_keypair()`. The pub
 
 The payload is a JSON object with these fields:
 
-| Field          | Required | Description                                                                                                                                                                                                       |
-| -------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v`            | yes      | Always `1`.                                                                                                                                                                                                       |
-| `partner`      | yes      | Always `"erecht24"`.                                                                                                                                                                                              |
-| `customer_id`  | yes      | The customer's ID in your system. It must stay the same for the lifetime of the customer.                                                                                                                         |
-| `project_id`   | yes      | The project's ID in your system. It must be unique across all customers and never be reused.                                                                                                                      |
-| `project_name` | no       | The project's name as the customer knows it. It becomes the name of the Friendly Captcha account. Without it, the customer names the account at signup, and later project accounts are called "eRecht24 project". |
-| `domain`       | no       | The project's website, like `schmidt-webdesign.de`. We use it to show which website the eRecht24 plan covers.                                                                                                     |
-| `email`        | yes      | The customer's email address. We send the activation email here, and a new login is created for this address.                                                                                                     |
-| `name`         | no       | The customer's name. Prefills the signup form.                                                                                                                                                                    |
-| `country`      | no       | Two-letter ISO 3166 country code, like `DE`. Prefills the signup form.                                                                                                                                            |
-| `iat`          | yes      | When the link was created, as a Unix timestamp in seconds.                                                                                                                                                        |
-| `exp`          | yes      | When the link stops working, as a Unix timestamp in seconds. At most 30 days after `iat`.                                                                                                                         |
+| Field           | Required | Description                                                                                                                                                                                                       |
+| --------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v`             | yes      | Always `1`.                                                                                                                                                                                                       |
+| `partner`       | yes      | Always `"erecht24"`.                                                                                                                                                                                              |
+| `customer_id`   | yes      | The customer's ID in your system. It must stay the same for the lifetime of the customer.                                                                                                                         |
+| `project_id`    | yes      | The project's ID in your system. It must be unique across all customers and never be reused.                                                                                                                      |
+| `project_name`  | no       | The project's name as the customer knows it. It becomes the name of the Friendly Captcha account. Without it, the customer names the account at signup, and later project accounts are called "eRecht24 project". |
+| `domain`        | no       | The project's website, like `schmidt-webdesign.de`. We use it to show which website the eRecht24 plan covers.                                                                                                     |
+| `email`         | yes      | The customer's email address. We send the activation email here, and a new login is created for this address.                                                                                                     |
+| `name`          | no       | The customer's name. Prefills the signup form.                                                                                                                                                                    |
+| `country`       | no       | Two-letter ISO 3166 country code, like `DE`. Prefills the signup form, and is the country of the billing address.                                                                                                 |
+| `business_name` | no       | The customer's business name, like `Schmidt Webdesign GmbH`. It goes on their invoices. Without it, invoices show the account name.                                                                               |
+| `address_line1` | no       | The first line of the customer's billing address, like `Hauptstraße 1`.                                                                                                                                           |
+| `address_line2` | no       | A second line of the billing address.                                                                                                                                                                             |
+| `postal_code`   | no       | The postal code of the billing address.                                                                                                                                                                           |
+| `city`          | no       | The city of the billing address.                                                                                                                                                                                  |
+| `state`         | no       | The state or province of the billing address. Only some countries need one, like the US, Canada and Italy.                                                                                                        |
+| `iat`           | yes      | When the link was created, as a Unix timestamp in seconds.                                                                                                                                                        |
+| `exp`           | yes      | When the link stops working, as a Unix timestamp in seconds. At most 30 days after `iat`.                                                                                                                         |
 
 For example:
 
@@ -133,12 +139,18 @@ For example:
   "email": "anna.schmidt@example.com",
   "name": "Anna Schmidt",
   "country": "DE",
+  "business_name": "Schmidt Webdesign GmbH",
+  "address_line1": "Hauptstraße 1",
+  "postal_code": "10115",
+  "city": "Berlin",
   "iat": 1796291067,
   "exp": 1796294667
 }
 ```
 
 Send `domain` as a hostname, without `https://` or a path. Subdomains are fine.
+
+The business name and billing address prefill the signup form, where the customer can still change them. A customer who already has a Friendly Captcha login gets the new account without a form, so they go on it as you send them. We drop a value that is too long. The limits are 128 characters for `business_name`, 200 for an address line, 20 for `postal_code`, and 100 for `city` and `state`.
 
 Everything in the payload is readable by anyone who has the link. Put nothing in it that the customer shouldn't see.
 
@@ -176,6 +188,12 @@ function friendlyCaptchaActivationLink(array $customer, array $project, string $
         'email' => $customer['email'],
         'name' => $customer['name'],
         'country' => $customer['country'],
+        'business_name' => $customer['business_name'],
+        'address_line1' => $customer['address_line1'],
+        'address_line2' => $customer['address_line2'],
+        'postal_code' => $customer['postal_code'],
+        'city' => $customer['city'],
+        'state' => $customer['state'],
         'iat' => $now,
         'exp' => $now + 60 * 60,
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -223,6 +241,12 @@ export function friendlyCaptchaActivationLink(customer, project) {
       email: customer.email,
       name: customer.name,
       country: customer.country,
+      business_name: customer.businessName,
+      address_line1: customer.addressLine1,
+      address_line2: customer.addressLine2,
+      postal_code: customer.postalCode,
+      city: customer.city,
+      state: customer.state,
       iat: now,
       exp: now + 60 * 60,
     })
@@ -280,7 +304,7 @@ When the customer clicks "Activate", we verify the link again and send the email
 When the customer follows the emailed link, we link the eRecht24 customer to their Friendly Captcha login. Then we pick the account for the project.
 
 - A new customer gets the account created at signup.
-- A customer who already has a Friendly Captcha login gets a new account for the project. This holds even if they already use Friendly Captcha on another website. Their existing accounts stay as they are. The new account is named after `project_name`. If the link has no `project_name`, the account is called "eRecht24 project".
+- A customer who already has a Friendly Captcha login gets a new account for the project. This holds even if they already use Friendly Captcha on another website. Their existing accounts stay as they are. The new account is named after `project_name`. If the link has no `project_name`, the account is called "eRecht24 project". Its invoices show the link's `business_name` and billing address.
 - A project that is already active brings the customer back to its account.
 
 We store the link's `domain` on the project. A later link for the same project with a different domain replaces it. A link without a domain keeps the stored one. We plan to show it to the customer as the website their plan covers, next to the domains we see traffic from.
