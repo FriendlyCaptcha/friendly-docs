@@ -13,7 +13,7 @@ import TabItem from "@theme/TabItem";
 
 This page describes the integration as it is built today. These points are still open:
 
-- The name of the eRecht24 plan. The dashboard currently shows it as "eRecht24 Starter".
+- The page eRecht24 customers should get help on. The Help link in their Friendly Captcha dashboard will point there.
 - The request and domain limits of the eRecht24 plan. It currently grants 1,000 requests per month and 1 domain, the same as our free plan.
 - How and how often we report the number of activated accounts to eRecht24.
 - Whether an eRecht24 project is always one website. The plan's domain limit assumes it is.
@@ -38,7 +38,7 @@ On the eRecht24 side, the integration is one signed link. There are no API calls
    - Otherwise the email contains a login link. If the customer has activated a project before, we send it to the address of their existing login, even if the link names a different one.
 5. The customer follows the link in the email. Only then do we create the account, or sign them in, and attach the eRecht24 plan to the project's account.
 
-From then on that account shows "eRecht24 Starter" as the current plan, with the eRecht24 logo next to ours.
+From then on that account shows "eRecht24 Plan" as the current plan, with the eRecht24 logo next to ours. The Help link in the dashboard sends the customer to eRecht24's support instead of ours.
 
 We send the email because a link only proves that eRecht24 signed it. It does not prove that the person who clicked or opened it controls the mailbox. Nothing is created or changed until the emailed link is followed.
 
@@ -138,7 +138,7 @@ For example:
 }
 ```
 
-Send `domain` as a hostname, without `https://` or a path. Subdomains are fine. If we can't read it as a domain, we ignore it and the activation goes ahead without it.
+Send `domain` as a hostname, without `https://` or a path. Subdomains are fine.
 
 Everything in the payload is readable by anyone who has the link. Put nothing in it that the customer shouldn't see.
 
@@ -280,11 +280,11 @@ When the customer clicks "Activate", we verify the link again and send the email
 When the customer follows the emailed link, we link the eRecht24 customer to their Friendly Captcha login. Then we pick the account for the project.
 
 - A new customer gets the account created at signup.
-- A Friendly Captcha user who owns exactly one account, and hasn't linked it to eRecht24 yet, gets the project on that account. Most customers have one website, so they keep the account they already use.
-- Everyone else gets a new account for the project, named after `project_name`. If the link has no `project_name`, the account is called "eRecht24 project".
+- A customer who already has a Friendly Captcha login gets a new account for the project. This holds even if they already use Friendly Captcha on another website. Their existing accounts stay as they are. The new account is named after `project_name`. If the link has no `project_name`, the account is called "eRecht24 project".
+- A project that is already active brings the customer back to its account.
 
 We store the link's `domain` on the project. A later link for the same project with a different domain replaces it. A link without a domain keeps the stored one. We plan to show it to the customer as the website their plan covers, next to the domains we see traffic from.
 
-The project's account gets the eRecht24 plan. If the account already had a higher limit, for example from a paid plan, it keeps the higher limit.
+The project's account gets the eRecht24 plan.
 
 Following the same link twice does nothing new. The customer is signed in to the project's account, and the plan is granted once.
