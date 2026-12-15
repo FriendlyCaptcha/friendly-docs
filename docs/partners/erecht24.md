@@ -13,7 +13,7 @@ import TabItem from "@theme/TabItem";
 
 This page describes the integration as it is built today. These points are still open:
 
-- The page eRecht24 customers should get help on. The Help link in their Friendly Captcha dashboard will point there.
+- The page eRecht24 customers should get help on. The Help link in their Friendly Captcha dashboard points to [eRecht24's contact page](https://www.e-recht24.de/kontakt.html) for now. eRecht24's support team would get questions about Friendly Captcha there. Please confirm that page or name a better one, like a page in the member area.
 - The request and domain limits of the eRecht24 plan. It currently grants 1,000 requests per month and 1 domain, the same as our free plan.
 - How and how often we report the number of activated accounts to eRecht24.
 - Whether an eRecht24 project is always one website. The plan's domain limit assumes it is.
