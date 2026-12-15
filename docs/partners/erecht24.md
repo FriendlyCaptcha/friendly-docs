@@ -9,15 +9,6 @@ import TabItem from "@theme/TabItem";
 
 # eRecht24 Partner Integration
 
-:::caution Draft
-
-This page describes the integration as it is built today. These points are still open:
-
-- The page eRecht24 customers should get help on. The Help link in their Friendly Captcha dashboard points to [eRecht24's contact page](https://www.e-recht24.de/kontakt.html) for now. eRecht24's support team would get questions about Friendly Captcha there. Please confirm that page or name a better one, like a page in the member area.
-- How and how often we report the number of activated accounts to eRecht24.
-
-:::
-
 ## Overview
 
 eRecht24 customers can activate Friendly Captcha for each of their eRecht24 projects from their eRecht24 dashboard. eRecht24 sends them to us with a signed link. The link tells us who the customer is and which project they are activating. Each project gets its own Friendly Captcha account with its own eRecht24 plan.
@@ -36,11 +27,16 @@ On the eRecht24 side, the integration is one signed link. There are no API calls
    - Otherwise the email contains a login link. If the customer has activated a project before, we send it to the address of their existing login, even if the link names a different one.
 5. The customer follows the link in the email. Only then do we create the account, or sign them in, and attach the eRecht24 plan to the project's account.
 
+![Sequence diagram. The customer clicks "Activate Friendly Captcha" in eRecht24. eRecht24 signs the link with its private key and sends the browser to it. The browser opens the activation page, and Friendly Captcha checks the signature with eRecht24's public key and shows the project and email address. The customer clicks Activate, Friendly Captcha emails a signup or login link, and the customer follows it. Friendly Captcha then creates the account and adds the eRecht24 Plan. eRecht24's server never calls ours.](./erecht24-flow.svg)
+
 From then on that account shows "eRecht24 Plan" as the current plan, with the eRecht24 logo next to ours. The Help link in the dashboard sends the customer to eRecht24's support instead of ours.
 
 We send the email because a link only proves that eRecht24 signed it. It does not prove that the person who clicked or opened it controls the mailbox. Nothing is created or changed until the emailed link is followed.
 
 ### What the customer sees
+
+<details>
+<summary>Screenshots of each step</summary>
 
 After clicking the button in eRecht24, the customer lands on the activation page.
 
@@ -58,21 +54,24 @@ Once signed in, the dashboard shows the eRecht24 logo next to ours.
 
 ![Dashboard sidebar with both logos above the account name](./erecht24-dashboard.png)
 
+</details>
+
 ## Integrating on the eRecht24 side
 
 This part is written for the developers at eRecht24 who build the link.
 
 ### Assumptions we made
 
-The integration relies on these assumptions about how you identify customers and projects. Please tell us before launch if any of them doesn't match. The ones about IDs are the hardest to change once customers have activated.
+The integration relies on these assumptions about your customers, projects and support. Please tell us before launch if any of them doesn't match. The ones about IDs are the hardest to change once customers have activated.
 
 - A `customer_id` identifies one eRecht24 customer. It never changes and is never given to a different customer. We link it to exactly one Friendly Captcha login.
 - A customer can have several projects. A project is one website, and the customer pays for each project separately.
 - A `project_id` is unique across all of eRecht24, not only within one customer. An ID is never reused after a project is deleted. We enforce this, so a link that names a known `project_id` under a different `customer_id` is refused.
 - A project belongs to the same customer for its whole life. If you move a project to another customer, our support team moves it by hand.
-- The `email` is the customer's address and is the same for all of their projects. If a link for a known customer names a different address, we still email the address of their existing login.
+- The `customer_email` is the customer's address and is the same for all of their projects. If a link for a known customer names a different address, we still email the address of their existing login.
 - Both IDs are opaque strings. We compare them exactly, so `prj_7302` and `PRJ_7302` are two different projects. Send them as JSON strings, even if they are numbers in your system.
 - A project has one `domain` at a time. If a project moves to a new domain, the next link for it carries the new one.
+- We send your customers to https://www.e-recht24.de/kontakt.html for support.
 
 ### The signing key
 
@@ -112,11 +111,11 @@ The payload is a JSON object with these fields:
 | `project_id`     | yes      | The project's ID in your system. It must be unique across all customers and never be reused.                                                                                                                      |
 | `project_name`   | no       | The project's name as the customer knows it. It becomes the name of the Friendly Captcha account. Without it, the customer names the account at signup, and later project accounts are called "eRecht24 project". |
 | `domain`         | no       | The project's website, like `schmidt-webdesign.de`. We use it to show which website the eRecht24 plan covers.                                                                                                     |
-| `email`          | yes      | The customer's email address. We send the activation email here, and a new login is created for this address.                                                                                                     |
-| `name`           | no       | The customer's name. Prefills the signup form.                                                                                                                                                                    |
+| `customer_email` | yes      | The customer's email address. We send the activation email here, and a new login is created for this address.                                                                                                     |
+| `customer_name`  | no       | The customer's name. Prefills the signup form.                                                                                                                                                                    |
 | `country`        | no       | Two-letter ISO 3166 country code, like `DE`. Prefills the signup form, and is the country of the billing address.                                                                                                 |
-| `business_name`  | no       | The customer's business name, like `Schmidt Webdesign GmbH`. It goes on their invoices. Without it, invoices show the account name.                                                                               |
-| `business_email` | no       | Where the customer's invoices go, like `rechnung@schmidt-webdesign.de`. Without it, invoices go to the address the customer signs in with.                                                                        |
+| `billing_name`   | no       | The customer's business name, like `Schmidt Webdesign GmbH`. It goes on their invoices. Without it, invoices show the account name.                                                                               |
+| `billing_email`  | no       | Where the customer's invoices go, like `rechnung@schmidt-webdesign.de`. Without it, invoices go to the address the customer signs in with.                                                                        |
 | `address_line1`  | no       | The first line of the customer's billing address, like `Hauptstraße 1`.                                                                                                                                           |
 | `address_line2`  | no       | A second line of the billing address.                                                                                                                                                                             |
 | `postal_code`    | no       | The postal code of the billing address.                                                                                                                                                                           |
@@ -135,11 +134,11 @@ For example:
   "project_id": "prj_7302",
   "project_name": "Schmidt Webdesign",
   "domain": "schmidt-webdesign.de",
-  "email": "anna.schmidt@example.com",
-  "name": "Anna Schmidt",
+  "customer_email": "anna.schmidt@example.com",
+  "customer_name": "Anna Schmidt",
   "country": "DE",
-  "business_name": "Schmidt Webdesign GmbH",
-  "business_email": "rechnung@schmidt-webdesign.de",
+  "billing_name": "Schmidt Webdesign GmbH",
+  "billing_email": "rechnung@schmidt-webdesign.de",
   "address_line1": "Hauptstraße 1",
   "postal_code": "10115",
   "city": "Berlin",
@@ -150,7 +149,7 @@ For example:
 
 Send `domain` as a hostname, without `https://` or a path. Subdomains are fine.
 
-The business name, billing email and billing address prefill the signup form, where the customer can still change them. A customer who already has a Friendly Captcha login gets the new account without a form, so they go on it as you send them. Keep them within 128 characters for `business_name`, 254 for `business_email`, 200 for an address line, 20 for `postal_code`, and 100 for `city` and `state`.
+The business name, billing email and billing address prefill the signup form, where the customer can still change them. A customer who already has a Friendly Captcha login gets the new account without a form, so they go on it as you send them. Keep them within 128 characters for `billing_name`, 254 for `billing_email`, 200 for an address line, 20 for `postal_code`, and 100 for `city` and `state`.
 
 Everything in the payload is readable by anyone who has the link. Put nothing in it that the customer shouldn't see.
 
@@ -185,11 +184,11 @@ function friendlyCaptchaActivationLink(array $customer, array $project, string $
         'project_id' => $project['id'],
         'project_name' => $project['name'],
         'domain' => $project['domain'],
-        'email' => $customer['email'],
-        'name' => $customer['name'],
+        'customer_email' => $customer['email'],
+        'customer_name' => $customer['name'],
         'country' => $customer['country'],
-        'business_name' => $customer['business_name'],
-        'business_email' => $customer['business_email'],
+        'billing_name' => $customer['billing_name'],
+        'billing_email' => $customer['billing_email'],
         'address_line1' => $customer['address_line1'],
         'address_line2' => $customer['address_line2'],
         'postal_code' => $customer['postal_code'],
@@ -239,11 +238,11 @@ export function friendlyCaptchaActivationLink(customer, project) {
       project_id: project.id,
       project_name: project.name,
       domain: project.domain,
-      email: customer.email,
-      name: customer.name,
+      customer_email: customer.email,
+      customer_name: customer.name,
       country: customer.country,
-      business_name: customer.businessName,
-      business_email: customer.businessEmail,
+      billing_name: customer.billingName,
+      billing_email: customer.billingEmail,
       address_line1: customer.addressLine1,
       address_line2: customer.addressLine2,
       postal_code: customer.postalCode,
@@ -302,6 +301,9 @@ Until then, a cancelled eRecht24 project keeps the eRecht24 plan until we remove
 
 This section is mainly a reference for our own team. You don't need it to build the link.
 
+<details>
+<summary>How we verify the link and pick the account</summary>
+
 When the activation page loads, we verify the link's signature, its expiry and its fields. The browser never decodes the link itself, since anyone can write an unsigned payload that claims to come from eRecht24.
 
 When the customer clicks "Activate", we verify the link again and send the email. A new address gets a signup link. An address that already has an account gets a login link.
@@ -309,7 +311,7 @@ When the customer clicks "Activate", we verify the link again and send the email
 When the customer follows the emailed link, we link the eRecht24 customer to their Friendly Captcha login. Then we pick the account for the project.
 
 - A new customer gets the account created at signup.
-- A customer who already has a Friendly Captcha login gets a new account for the project. This holds even if they already use Friendly Captcha on another website. Their existing accounts stay as they are. The new account is named after `project_name`. If the link has no `project_name`, the account is called "eRecht24 project". Its invoices show the link's `business_name` and billing address, and go to `business_email`.
+- A customer who already has a Friendly Captcha login gets a new account for the project. This holds even if they already use Friendly Captcha on another website. Their existing accounts stay as they are. The new account is named after `project_name`. If the link has no `project_name`, the account is called "eRecht24 project". Its invoices show the link's `billing_name` and billing address, and go to `billing_email`.
 - A project that is already active brings the customer back to its account.
 
 We store the link's `domain` on the project. A later link for the same project with a different domain replaces it. A link without a domain keeps the stored one. We plan to show it to the customer as the website their plan covers, next to the domains we see traffic from.
@@ -317,3 +319,5 @@ We store the link's `domain` on the project. A later link for the same project w
 The project's account gets the eRecht24 plan.
 
 Following the same link twice does nothing new. The customer is signed in to the project's account, and the plan is granted once.
+
+</details>
