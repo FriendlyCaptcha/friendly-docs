@@ -50,7 +50,7 @@ After clicking "Activate", the customer is asked to check their inbox.
 
 ![Confirmation page asking the customer to check their email](./erecht24-check-email.png)
 
-A new customer then fills in the signup form. The email address is fixed to the one from the link, and the name is prefilled.
+A new customer then fills in the signup form. The email address is fixed to the one from the link. The other fields the link carries are prefilled, and the project name becomes the account name.
 
 ![Signup form with the email address from the link and a prefilled name](./erecht24-signup.png)
 
@@ -218,7 +218,7 @@ import { createPrivateKey, sign } from "node:crypto";
 // (the seed) wrapped in a PKCS#8 header.
 const secretKey = Buffer.from(
   process.env.FRIENDLY_CAPTCHA_PARTNER_KEY,
-  "base64"
+  "base64",
 );
 const privateKey = createPrivateKey({
   key: Buffer.concat([
@@ -251,11 +251,11 @@ export function friendlyCaptchaActivationLink(customer, project) {
       state: customer.state,
       iat: now,
       exp: now + 60 * 60,
-    })
+    }),
   );
   const signature = sign(null, payload, privateKey);
   const token = `${payload.toString("base64url")}.${signature.toString(
-    "base64url"
+    "base64url",
   )}`;
 
   return `https://app.friendlycaptcha.eu/dashboard/activate?partner_token=${token}`;
@@ -267,9 +267,9 @@ export function friendlyCaptchaActivationLink(customer, project) {
 
 ### Link lifetime
 
-A link works for anyone who has it until it expires. We recommend building it when the customer clicks the button and letting it expire after an hour. We reject links that are valid for more than 30 days.
+A link works for anyone who has it until it expires. We recommend building it when the customer clicks the button and letting it expire after an hour. We reject links that are valid for more than 30 days, and links whose `iat` lies in the future. We allow 5 minutes for your clock running ahead of ours.
 
-A leaked link can't do much. It only sends an email to the address inside it, or to the customer's existing login. Each `project_id` can be attached to one Friendly Captcha account at most.
+A leaked link can't do much. It only sends an email to the address inside it, or to the customer's existing login. We send at most 2 of these emails to one address every 3 minutes. Each `project_id` can be attached to one Friendly Captcha account at most.
 
 ### Rotating the key
 
@@ -277,11 +277,14 @@ We give you a new private key before the switch. While both keys are configured,
 
 ## Errors the customer can see
 
-| Situation                                                                                         | What the customer sees                                                                                                    |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| The link has expired, was changed, or the integration is switched off on our side                 | "This activation link has expired or isn't valid. Go back to the dashboard you came from and start the activation again." |
-| This `project_id` is already attached to an account the customer isn't in, or to another customer | "This eRecht24 project is already linked to a different Friendly Captcha account. Please contact us to move it."          |
-| The email address belongs to a Friendly Captcha login that is linked to a different `customer_id` | "This email address is already linked to a different eRecht24 customer account. Please contact us to change it."          |
+| Situation                                                                                         | What the customer sees                                                                                           |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| The link has expired                                                                              | "This activation link has expired. Go back to the dashboard you came from and start the activation again."       |
+| The link was changed, isn't signed with your key, or is missing a required field                  | "This activation link isn't valid. Go back to the dashboard you came from and start the activation again."       |
+| The integration is switched off on our side                                                       | "This partner is not available."                                                                                 |
+| The address got more than 2 activation or login emails in 3 minutes                               | "Too many login emails sent to this address. Try again in a few minutes."                                        |
+| This `project_id` is already attached to an account the customer isn't in, or to another customer | "This eRecht24 project is already linked to a different Friendly Captcha account. Please contact us to move it." |
+| The email address belongs to a Friendly Captcha login that is linked to a different `customer_id` | "This email address is already linked to a different eRecht24 customer account. Please contact us to change it." |
 
 The last two need our support team. They usually mean a project moved between eRecht24 customers, or two eRecht24 customers share an email address.
 
