@@ -55,13 +55,6 @@ Your servers can also use our EU endpoint for the verification of submitted chal
 
 Instead of the [usual verification endpoint](../api/siteverify) your server makes the POST request to `https://eu.frcapi.com/api/v2/captcha/siteverify`.
 
-## Risk Intelligence
-
-If you use [Risk Intelligence](../risk-intelligence/index.md), you can use the EU endpoint for both steps:
-
-- **Generating tokens:** set [`data-api-endpoint="eu"`](../risk-intelligence/getting-started/generate.md#data-api-endpoint) on the `frc-risk-intelligence` element.
-- **Retrieving data:** [send the retrieve request](../risk-intelligence/getting-started/retrieve.md#eu-endpoint) to `https://eu.frcapi.com/api/v2/riskIntelligence/retrieve`.
-
 ## Reference
 
 For reference, here are the two `siteverify` endpoints for your back-end integration.
@@ -82,4 +75,4 @@ When configuring the widget in your front-end, you can use the `eu` or `global` 
 
 ## Troubleshooting
 
-If your widget or the browser console shows **Endpoint not allowed** or **403 Forbidden**, double-check that you enabled the configured endpoint for the given sitekey.
+If your widget or the browser console shows **Endpoint not allowed** or **403 Forbidden**, double-check that the you enabled the configured endpoint for the given sitekey.
