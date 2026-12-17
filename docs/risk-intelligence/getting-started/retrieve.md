@@ -9,9 +9,19 @@ To retrieve the data, send a **POST** request to `https://global.frcapi.com/api/
 | POST Parameter | Type | Description |
 |-|-|-|
 | `token` | `string` | The Risk Intelligence token generated in your application's front-end. |
-| `sitekey` | `string` | **Optional:** The sitekey used in toke generation, for an extra layer of back-end validation. |
+| `sitekey` | `string` | **Optional:** The sitekey used in token generation, for an extra layer of back-end validation. |
 
 These parameters can be passed as JSON data or FormData.
+
+#### EU endpoint
+
+_Only relevant if you are using our [dedicated EU endpoint service](../../guides/eu-endpoint.md)._
+
+By default the API is served from `https://global.frcapi.com`. As a premium service we offer an alternative endpoint that serves requests from datacenters in Germany only. To use it, send the **POST** request to this URL instead:
+
+```
+https://eu.frcapi.com/api/v2/riskIntelligence/retrieve
+```
 
 #### Authentication
 
@@ -19,7 +29,7 @@ To authenticate the request, set the following header.
 
 | Header | Description |
 |-|-|
-| `X-API-Key` | The API you created in your Friendly Captcha account. |
+| `X-API-Key` | The API key you created in your Friendly Captcha account. |
 
 ### The retrieve response
 
