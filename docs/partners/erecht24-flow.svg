@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 700" width="880" height="700" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f2937"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <style>
+    .lane { font-size: 15px; font-weight: 600; fill: #111827; }
+    .sub { font-size: 12px; fill: #6b7280; }
+    .msg { font-size: 13px; fill: #1f2937; }
+    .note { font-size: 13px; fill: #1f2937; }
+    .step { font-size: 12px; font-weight: 700; fill: #ffffff; }
+    .foot { font-size: 13px; fill: #374151; }
+    code { font-family: ui-monospace, Menlo, monospace; }
+  </style>
+
+  <rect x="0" y="0" width="880" height="700" rx="12" fill="#ffffff"/>
+
+  <!-- Lanes -->
+  <g text-anchor="middle">
+    <rect x="50" y="24" width="200" height="52" rx="8" fill="#f3f4f6" stroke="#d1d5db"/>
+    <text x="150" y="47" class="lane">eRecht24</text>
+    <text x="150" y="65" class="sub">server</text>
+
+    <rect x="340" y="24" width="200" height="52" rx="8" fill="#f3f4f6" stroke="#d1d5db"/>
+    <text x="440" y="47" class="lane">Customer</text>
+    <text x="440" y="65" class="sub">browser and mailbox</text>
+
+    <rect x="630" y="24" width="200" height="52" rx="8" fill="#f3f4f6" stroke="#d1d5db"/>
+    <text x="730" y="47" class="lane">Friendly Captcha</text>
+    <text x="730" y="65" class="sub">server</text>
+  </g>
+  <g stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="5 5">
+    <line x1="150" y1="76" x2="150" y2="630"/>
+    <line x1="440" y1="76" x2="440" y2="630"/>
+    <line x1="730" y1="76" x2="730" y2="630"/>
+  </g>
+
+  <!-- 1: click in eRecht24 -->
+  <circle cx="184" cy="106" r="10" fill="#2563eb"/>
+  <text x="184" y="110" class="step" text-anchor="middle">1</text>
+  <text x="201" y="110" class="msg">Clicks “Activate Friendly Captcha”</text>
+  <line x1="440" y1="122" x2="152" y2="122" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 2: sign -->
+  <rect x="40" y="174" width="220" height="44" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <circle cx="62" cy="196" r="10" fill="#2563eb"/>
+  <text x="62" y="200" class="step" text-anchor="middle">2</text>
+  <text x="80" y="192" class="note">Signs the link with</text>
+  <text x="80" y="209" class="note">eRecht24's private key</text>
+
+  <text x="201" y="250" class="msg">Sends the browser to the signed link</text>
+  <line x1="150" y1="262" x2="438" y2="262" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 3: activation page -->
+  <circle cx="474" cy="294" r="10" fill="#2563eb"/>
+  <text x="474" y="298" class="step" text-anchor="middle">3</text>
+  <text x="491" y="298" class="msg">Opens the activation page</text>
+  <line x1="440" y1="310" x2="728" y2="310" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="620" y="326" width="220" height="44" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="730" y="344" class="note" text-anchor="middle">Checks the signature with</text>
+  <text x="730" y="361" class="note" text-anchor="middle">eRecht24's public key</text>
+
+  <text x="491" y="398" class="msg">Shows the project and email address</text>
+  <line x1="730" y1="410" x2="442" y2="410" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow-muted)"/>
+
+  <text x="491" y="442" class="msg">Clicks “Activate”</text>
+  <line x1="440" y1="454" x2="728" y2="454" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 4: email -->
+  <circle cx="474" cy="484" r="10" fill="#2563eb"/>
+  <text x="474" y="488" class="step" text-anchor="middle">4</text>
+  <text x="491" y="488" class="msg">Emails a signup or login link</text>
+  <line x1="730" y1="500" x2="442" y2="500" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 5: follow link -->
+  <circle cx="474" cy="532" r="10" fill="#2563eb"/>
+  <text x="474" y="536" class="step" text-anchor="middle">5</text>
+  <text x="491" y="536" class="msg">Follows the link in the email</text>
+  <line x1="440" y1="548" x2="728" y2="548" stroke="#1f2937" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="620" y="564" width="220" height="44" rx="6" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <text x="730" y="582" class="note" text-anchor="middle">Creates the account and</text>
+  <text x="730" y="599" class="note" text-anchor="middle">adds the eRecht24 Plan</text>
+
+  <!-- Footer -->
+  <line x1="40" y1="650" x2="840" y2="650" stroke="#e5e7eb"/>
+  <text x="440" y="678" class="foot" text-anchor="middle">eRecht24's server never calls ours. The signed link travels through the customer's browser.</text>
+</svg>

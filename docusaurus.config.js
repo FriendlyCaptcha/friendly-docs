@@ -64,7 +64,8 @@ const config = {
           includePages: false,
           includeVersionedDocs: false,
           enableLlmsFullTxt: true,
-          excludeRoutes: ["/search"],
+          // Unlisted partner pages would otherwise be listed here in plain view.
+          excludeRoutes: ["/search", "/docs/v2/partners/**"],
         },
         logLevel: 1,
       },
