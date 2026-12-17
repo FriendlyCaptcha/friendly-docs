@@ -62,12 +62,12 @@ This part is written for the developers at eRecht24 who build the link.
 
 ### Assumptions we made
 
-The integration relies on these assumptions about your customers, projects and support. Please tell us before launch if any of them doesn't match. The ones about IDs are the hardest to change once customers have activated.
+The integration relies on these assumptions about your customers, projects and support. Please tell us before launch if any of them don't match. The ones about IDs are the hardest to change once customers have activated.
 
 - A `customer_id` identifies one eRecht24 customer. It never changes and is never given to a different customer. We link it to exactly one Friendly Captcha login.
 - A customer can have several projects. A project is one website, and the customer pays for each project separately.
 - A `project_id` is unique across all of eRecht24, not only within one customer. An ID is never reused after a project is deleted. We enforce this, so a link that names a known `project_id` under a different `customer_id` is refused.
-- A project belongs to the same customer for its whole life. If you move a project to another customer, our support team moves it by hand.
+- A project belongs to the same customer for its whole life. If you move a project to another customer, the new customer can't activate it. Our support team has to move it by hand. We don't notice the move on our own, so please tell us.
 - The `customer_email` is the customer's address and is the same for all of their projects. If a link for a known customer names a different address, we still email the address of their existing login.
 - Both IDs are opaque strings. We compare them exactly, so `prj_7302` and `PRJ_7302` are two different projects. Send them as JSON strings, even if they are numbers in your system.
 - A project has one `domain` at a time. If a project moves to a new domain, the next link for it carries the new one.
@@ -266,7 +266,7 @@ export function friendlyCaptchaActivationLink(customer, project) {
 
 ### Link lifetime
 
-A link works for anyone who has it until it expires. We recommend building it when the customer clicks the button and letting it expire after an hour. We reject links that are valid for more than 30 days, and links whose `iat` lies in the future. We allow 5 minutes for your clock running ahead of ours.
+A link works for anyone who has it until it expires. We recommend building it when the customer clicks the button and letting it expire after an hour. We reject links that are valid for more than 30 days, and links whose `iat` lies in the future. We allow 5 minutes of difference between your clock and ours, in either direction.
 
 A leaked link can't do much. It only sends an email to the address inside it, or to the customer's existing login. We send at most 2 of these emails to one address every 3 minutes. Each `project_id` can be attached to one Friendly Captcha account at most.
 
@@ -276,16 +276,16 @@ We give you a new private key before the switch. While both keys are configured,
 
 ## Errors the customer can see
 
-| Situation                                                                                         | What the customer sees                                                                                           |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| The link has expired                                                                              | "This activation link has expired. Go back to the dashboard you came from and start the activation again."       |
-| The link was changed, isn't signed with your key, or is missing a required field                  | "This activation link isn't valid. Go back to the dashboard you came from and start the activation again."       |
-| The integration is switched off on our side                                                       | "This partner is not available."                                                                                 |
-| The address got more than 2 activation or login emails in 3 minutes                               | "Too many login emails sent to this address. Try again in a few minutes."                                        |
-| This `project_id` is already attached to an account the customer isn't in, or to another customer | "This eRecht24 project is already linked to a different Friendly Captcha account. Please contact us to move it." |
-| The email address belongs to a Friendly Captcha login that is linked to a different `customer_id` | "This email address is already linked to a different eRecht24 customer account. Please contact us to change it." |
+| Situation                                                                                         | What the customer sees                                                                                                         |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| The link has expired                                                                              | "This activation link has expired. Go back to the dashboard you came from and start the activation again."                     |
+| The link was changed, isn't signed with your key, or is missing a required field                  | "This activation link isn't valid. Go back to the dashboard you came from and start the activation again."                     |
+| The integration is switched off on our side                                                       | "This partner is not available."                                                                                               |
+| The address got more than 2 activation or login emails in 3 minutes                               | "Too many login emails sent to this address. Try again in a few minutes."                                                      |
+| This `project_id` is already attached to an account the customer isn't in, or to another customer | "This eRecht24 project is already linked to a different Friendly Captcha account. Please contact eRecht24 support to move it." |
+| The email address belongs to a Friendly Captcha login that is linked to a different `customer_id` | "This email address is already linked to a different eRecht24 customer account. Please contact eRecht24 support to change it." |
 
-The last two need our support team. They usually mean a project moved between eRecht24 customers, or two eRecht24 customers share an email address.
+The last two usually mean a project moved between eRecht24 customers, or two eRecht24 customers share an email address. Only you know which customer the project or address belongs to. Please check that with the customer, then ask us to make the change. We don't move projects or change links when a customer asks us directly.
 
 ## Not covered yet
 
